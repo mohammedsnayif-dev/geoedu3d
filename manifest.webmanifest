@@ -1,5 +1,5 @@
 {
-  "name": "GeoEdu 3D \u2014 Geological Modeling Studio",
+  "name": "GeoEdu 3D V3 \u2014 Advanced Scientific Edition",
   "short_name": "GeoEdu 3D",
   "description": "Educational 3D geological modeling for students.",
   "start_url": "./index.html",
@@ -10,13 +10,13 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

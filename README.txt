@@ -3,7 +3,7 @@
 
 ### Free Educational 3D Geological Modeling Application
 
-**Version:** 1.0 (Mobile PWA)  
+**Version:** V3 (Advanced Scientific Edition)  
 **Developer:** Mohammed Nayif  
 **Origin:** Kurdistan Region of Iraq
 
@@ -68,9 +68,9 @@ GeoEdu 3D uses:
 
 ## 🛠️ Deployment to GitHub Pages
 
-1. Keep all application files and the icons/ folder together.
+1. Keep all application files and the icon files together.
 2. Upload index.html, manifest.webmanifest, sw.js,
-   and icons/ to the same GitHub Pages repository folder.
+   and the icon files to the same GitHub Pages repository folder.
 3. Commit changes and wait for deployment.
 4. Open the HTTPS GitHub Pages URL.
 5. Test the 3D engine and mobile layout on real devices.

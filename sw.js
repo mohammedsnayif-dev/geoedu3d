@@ -1,12 +1,12 @@
 
-const CACHE = 'geoedu-pwa-v3-auto-1577';
+const CACHE = 'geoedu-pwa-v21-V3-soundscapes-themes';
 
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
