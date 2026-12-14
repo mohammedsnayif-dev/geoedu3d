@@ -1,5 +1,5 @@
 
-const CACHE = 'geoedu-pwa-v21-V3-soundscapes-themes';
+const CACHE = 'geoedu-pwa-v22-V3-audio-fix';
 
 const CORE = [
   './',
@@ -35,6 +35,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  // Media range responses must not be passed to Cache.put (HTTP 206).
+  if (event.request.headers.has('range') || /\.(mp3|wav|ogg|m4a)$/i.test(url.pathname)) return;
 
   if (url.origin === self.location.origin) {
     event.respondWith(
