@@ -1,5 +1,5 @@
 
-const CACHE = 'geoedu-pwa-v22-V3-audio-fix';
+const CACHE = 'geoedu-pwa-v23-V3-embedded-audio';
 
 const CORE = [
   './',
