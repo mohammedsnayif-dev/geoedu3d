@@ -992,7 +992,7 @@ window.geoNaturalSky=function(T, redraw){const c=document.createElement('canvas'
 
 
 </details>
-<details class="geo-sidebar-panel" open><summary>ADVANCED VISUALIZATION</summary><label>Sun azimuth <input id="devSun" type="range" min="0" max="360" value="45"></label><label>Sun intensity <input id="devLight" type="range" min="0" max="3" step=".1" value="2.1"></label><label>Vertical exaggeration (display only) <input id="devVert" type="range" min=".5" max="2" step=".1" value="1"></label><label><input id="devWire" type="checkbox"> Wireframe</label></details>
+<details class="geo-sidebar-panel" open><summary>ADVANCED VISUALIZATION</summary><label><input id="geoQuickRotate" type="checkbox"> Auto-rotate 3D model</label><label>Rotation speed <input id="geoQuickRotateSpeed" type="range" min="5" max="60" step="5" value="20"><output id="geoQuickRotateValue">20°/s</output></label><label>Direction <select id="geoQuickRotateDirection"><option value="1">Clockwise</option><option value="-1">Counterclockwise</option></select></label><label>Sun azimuth <input id="devSun" type="range" min="0" max="360" value="45"></label><label>Sun intensity <input id="devLight" type="range" min="0" max="3" step=".1" value="2.1"></label><label>Vertical exaggeration (display only) <input id="devVert" type="range" min=".5" max="2" step=".1" value="1"></label><label><input id="devWire" type="checkbox"> Wireframe</label></details>
 <details class="geo-sidebar-panel"><summary>TERRAIN EDITOR — educational</summary><label>Surface shape <select id="devTerrain"><option value="none">Original</option><option value="hill">Hill</option><option value="valley">Valley</option><option value="ridge">Ridge</option></select></label><label>Relief (m) <input id="devRelief" type="range" min="0" max="80" value="30"></label><label>Erosion smoothing <input id="devErode" type="range" min="0" max="100" value="0"></label><small>Deforms the upper formation only; schematic surface, not an erosion solver.</small></details>
 <details class="geo-sidebar-panel"><summary>CLIPPING & EXPLODED VIEW</summary><div id="sciCuts"></div><label>Layer separation (m)<input id="sciExplode" type="range" min="0" max="100" value="0"></label><button id="sciReset">Reset view</button></details>
 <details class="geo-sidebar-panel"><summary>MEASUREMENTS & MODEL STATISTICS</summary><button id="sciMeasure">Pick two points on model</button><button id="sciStop">Clear measurement</button><div id="sciMeasureOut" aria-live="polite"></div><div id="sciStats"></div></details>
@@ -1066,8 +1066,8 @@ window.geoNaturalSky=function(T, redraw){const c=document.createElement('canvas'
 </div>
 
 <div class="field">
-    <label>Fault Position</label>
-    <input type="range" id="faultPosition" min="-2.5" max="2.5" value="0" step="0.1" oninput="window.createCrossSection(false)" disabled title="Section offset not yet supported">
+    <label>Fault Position <output id="geoFaultPositionMeters">0 m</output></label>
+    <input type="range" id="faultPosition" min="-2.5" max="2.5" value="0" step="0.1" oninput="window.previewFaultPosition()" title="Move the fault horizontally; apply a fault first">
 </div>
 
 <div class="field"><label><input type="checkbox" id="geoShowFaultTrace" checked style="width:auto"> Show fault line</label></div>
@@ -1210,7 +1210,7 @@ window.geoNaturalSky=function(T, redraw){const c=document.createElement('canvas'
         <button type="button" data-camera-preset="front">Front</button>
         <button type="button" data-camera-preset="side">Side</button>
         <button type="button" data-camera-preset="iso">3D</button>
-        <label><input id="geoModelAutoRotate" type="checkbox"> Auto rotate</label>
+        <label><input id="geoModelAutoRotate" type="checkbox"> Auto rotate</label><label>Rotation direction <select id="geoModelRotationDirection"><option value="1">Clockwise</option><option value="-1">Counterclockwise</option></select></label>
         <label>Rotation speed <input id="geoModelRotationSpeed" type="range" min="5" max="60" step="5" value="20" aria-label="Rotation speed in degrees per second" disabled><output id="geoModelRotationSpeedValue">20°/s</output></label>
         <label><input id="geoCutaway" type="checkbox"> Cutaway</label>
         <label>Cut position <input id="geoCutPosition" type="range" min="-350" max="350" value="0" step="10" disabled></label>
@@ -2433,6 +2433,7 @@ window.addEventListener('load',()=>{try{sciInit()}catch(e){console.error('Scient
 function updateModel() {
     const mig=mainMigGet(); if(mig.group){model.remove(mig.group);mig.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});mig.group=null;mig.tracks=[];}
     geoUnSync();
+    document.getElementById("geoFaultPositionMeters").textContent = Math.round(Number(document.getElementById("faultPosition").value)*100) + " m";
     if (typeof sdReset === "function") sdReset();
 
     // Release owned resources, including nested model objects. Sprite geometry
@@ -2614,7 +2615,7 @@ const material = new THREE.MeshStandardMaterial({map:lithologyTexture,color:surf
     if (faultEnabled) {
 
         const planeGeometry = new THREE.PlaneGeometry(
-            5, total / 100, 20, 20
+            5, total / 100 / Math.sin(Math.max(Math.PI/180, safeDip * Math.PI / 180)), 20, 20
         );
 
         const planeMaterial = new THREE.MeshStandardMaterial({
@@ -2637,11 +2638,14 @@ const material = new THREE.MeshStandardMaterial({map:lithologyTexture,color:surf
         const faultPosition =
             Number(document.getElementById("faultPosition").value);
 
-        faultPlane.rotation.y = Math.PI / 2;
-        faultPlane.rotation.z = dipRadians;
+        faultPlane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+            new THREE.Vector3(0,0,1),
+            new THREE.Vector3(-Math.cos(dipRadians),Math.sin(dipRadians),0),
+            new THREE.Vector3(-Math.sin(dipRadians),-Math.cos(dipRadians),0)
+        ));
 
         faultPlane.position.set(
-            faultPosition,
+            faultPosition + (total / 200) / Math.tan(Math.max(Math.PI/180, dipRadians)),
             0,
             0
         );
@@ -2948,6 +2952,11 @@ window.applyFold = function() {
     );
 };
 
+window.previewFaultPosition = function() {
+    const position = Number(document.getElementById("faultPosition").value);
+    document.getElementById("geoFaultPositionMeters").textContent = Math.round(position * 100) + " m";
+    if (faultEnabled) updateModel();
+};
 window.applyFault = function() {
 
     const dip = Number(
@@ -3701,6 +3710,10 @@ geoModelAutoRotate.addEventListener('change', () => {
 geoModelRotationSpeed.addEventListener('input', () => {
     document.getElementById('geoModelRotationSpeedValue').textContent = geoModelRotationSpeed.value + '°/s';
 });
+const geoQuickRotate=document.getElementById('geoQuickRotate'), geoQuickRotateSpeed=document.getElementById('geoQuickRotateSpeed'), geoQuickRotateDirection=document.getElementById('geoQuickRotateDirection'), geoModelRotationDirection=document.getElementById('geoModelRotationDirection');
+function syncRotationControls(){geoQuickRotate.checked=geoModelAutoRotate.checked;geoQuickRotateSpeed.value=geoModelRotationSpeed.value;geoQuickRotateDirection.value=geoModelRotationDirection.value;geoQuickRotateSpeed.disabled=!geoModelAutoRotate.checked;geoModelRotationSpeed.disabled=!geoModelAutoRotate.checked;document.getElementById('geoQuickRotateValue').textContent=geoModelRotationSpeed.value+'°/s';document.getElementById('geoModelRotationSpeedValue').textContent=geoModelRotationSpeed.value+'°/s';}
+for(const [quick,main,event] of [[geoQuickRotate,geoModelAutoRotate,'change'],[geoQuickRotateSpeed,geoModelRotationSpeed,'input'],[geoQuickRotateDirection,geoModelRotationDirection,'change']]){quick.addEventListener(event,()=>{if(quick.type==='checkbox')main.checked=quick.checked;else main.value=quick.value;main.dispatchEvent(new Event(event,{bubbles:true}));syncRotationControls();});main.addEventListener(event,syncRotationControls);}
+syncRotationControls();
 let geoModelLastFrame = performance.now(), rcHudLast=0;
 function animate(now = performance.now()) {
     requestAnimationFrame(animate);
@@ -3708,7 +3721,7 @@ function animate(now = performance.now()) {
     geoModelLastFrame = now;
     if (document.hidden || activeMainView !== "model") return;
     if (geoModelAutoRotate.checked && activeMainView === 'model' && !document.hidden && !dragging && !activePetroleumDrag) {
-        model.rotation.y = (model.rotation.y + Number(geoModelRotationSpeed.value) * Math.PI / 180 * dt) % (2 * Math.PI);
+        model.rotation.y = (model.rotation.y + Number(geoModelRotationDirection.value) * Number(geoModelRotationSpeed.value) * Math.PI / 180 * dt) % (2 * Math.PI);
     }
     mainMigTick(dt);
     sdGraphics.rotation.copy(model.rotation);

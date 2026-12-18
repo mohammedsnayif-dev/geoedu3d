@@ -1,5 +1,5 @@
 
-const CACHE = 'geoedu-pwa-v28-V3-sustainability';
+const CACHE = 'geoedu-pwa-v29-V3-rotation-fault';
 
 const CORE = [
   './',
