@@ -1,5 +1,5 @@
 
-const CACHE = 'geoedu-pwa-v27-V3-sponsor-close';
+const CACHE = 'geoedu-pwa-v28-V3-sustainability';
 
 const CORE = [
   './',
